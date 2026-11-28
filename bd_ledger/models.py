@@ -96,4 +96,72 @@ class TransactionLine(models.Model):
 
     def __str__(self):
         return f"{self.entry_type} {self.amount} BDT -> {self.account.name}"
+class Customer(models.Model):
+    """Client or buyer in Bangladesh (with optional NBR BIN for B2B Mushak 6.3)."""
+    entity = models.ForeignKey(Entity, on_delete=models.CASCADE, related_name="customers")
+    name = models.CharField(max_length=200)
+    phone = models.CharField(max_length=30, blank=True)
+    bin_number = models.CharField(max_length=20, blank=True, help_text="Buyer's 13-digit NBR BIN (if B2B)")
+    address = models.TextField(blank=True)
+
+    def __str__(self):
+        return self.name
+
+
+class Invoice(models.Model):
+    """Sales Invoice that links directly to a posted JournalEntry."""
+    class Status(models.TextChoices):
+        DRAFT = "DRAFT", "Draft"
+        PAID = "PAID", "Paid"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    entity = models.ForeignKey(Entity, on_delete=models.CASCADE, related_name="invoices")
+    customer = models.ForeignKey(Customer, on_delete=models.PROTECT, related_name="invoices")
+    invoice_number = models.CharField(max_length=50)  # e.g., INV-2026-001
+    issue_date = models.DateField()
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.DRAFT)
+    journal_entry = models.OneToOneField(
+        JournalEntry, null=True, blank=True, on_delete=models.SET_NULL, related_name="invoice"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ("entity", "invoice_number")
+        ordering = ["-issue_date", "-created_at"]
+
+    @property
+    def subtotal(self) -> Decimal:
+        return sum((item.line_subtotal for item in self.items.all()), Decimal("0.00"))
+
+    @property
+    def total_vat(self) -> Decimal:
+        return sum((item.vat_amount for item in self.items.all()), Decimal("0.00"))
+
+    @property
+    def grand_total(self) -> Decimal:
+        return self.subtotal + self.total_vat
+
+    def __str__(self):
+        return f"{self.invoice_number} - {self.customer.name}"
+
+
+class InvoiceItem(models.Model):
+    """Individual line item on an Invoice with Bangladesh NBR VAT rate."""
+    invoice = models.ForeignKey(Invoice, on_delete=models.CASCADE, related_name="items")
+    description = models.CharField(max_length=255)
+    quantity = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal("1.00"))
+    unit_price = models.DecimalField(max_digits=14, decimal_places=2)
+    vat_rate = models.DecimalField(max_digits=5, decimal_places=2, default=Decimal("15.00"))
+
+    @property
+    def line_subtotal(self) -> Decimal:
+        return (self.quantity * self.unit_price).quantize(Decimal("0.01"))
+
+    @property
+    def vat_amount(self) -> Decimal:
+        return (self.line_subtotal * self.vat_rate / Decimal("100.00")).quantize(Decimal("0.01"))
+
+    @property
+    def line_total(self) -> Decimal:
+        return self.line_subtotal + self.vat_amount
 

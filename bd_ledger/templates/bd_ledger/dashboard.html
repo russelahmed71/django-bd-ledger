@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ entity.name }} — BD Ledger</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: #f3f4f6; color: #1f2937; line-height: 1.5; }
+        .navbar { background: #047857; color: #ffffff; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; }
+        .navbar h1 { font-size: 18px; font-weight: 700; }
+        .navbar span { font-size: 13px; opacity: 0.9; }
+        .container { max-width: 1200px; margin: 24px auto; padding: 0 16px; }
+        .alert { padding: 12px 16px; border-radius: 6px; margin-bottom: 16px; font-size: 14px; font-weight: 500; }
+        .alert-success { background: #d1fae5; color: #065f46; border: 1px solid #a7f3d0; }
+        .alert-error { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+        .card { background: #ffffff; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); padding: 20px; }
+        .stat-label { font-size: 13px; color: #6b7280; margin-bottom: 4px; }
+        .stat-value { font-size: 24px; font-weight: 700; }
+        .text-green { color: #059669; }
+        .text-red { color: #dc2626; }
+        .main-grid { display: grid; grid-template-columns: 360px 1fr; gap: 24px; align-items: start; }
+        .bs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .card-title { font-size: 16px; font-weight: 700; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid #e5e7eb; display: flex; justify-content: space-between; align-items: center; }
+        .form-group { margin-bottom: 12px; }
+        .form-group label { display: block; font-size: 12px; font-weight: 600; color: #374151; margin-bottom: 4px; }
+        .form-control { width: 100%; padding: 8px 10px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 13px; background: #fff; }
+        .form-control:focus { outline: none; border-color: #059669; }
+        .btn { width: 100%; background: #059669; color: #fff; border: none; padding: 10px; border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 6px; }
+        .btn:hover { background: #047857; }
+        .btn-reverse { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; padding: 4px 10px; border-radius: 4px; font-size: 12px; font-weight: 600; cursor: pointer; }
+        .btn-reverse:hover { background: #fecaca; }
+        .badge { padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+        .badge-green { background: #d1fae5; color: #065f46; }
+        .badge-red { background: #fee2e2; color: #991b1b; }
+        .badge-gray { background: #e5e7eb; color: #374151; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th, td { padding: 9px 10px; border-bottom: 1px solid #e5e7eb; text-align: left; }
+        th { background: #f9fafb; font-weight: 600; color: #4b5563; }
+        .text-right { text-align: right; }
+        .fw-bold { font-weight: 700; }
+        tfoot td { background: #f9fafb; font-weight: 700; border-top: 2px solid #d1d5db; }
+        .mt-24 { margin-top: 24px; }
+        @media (max-width: 900px) { .stats-grid, .main-grid, .bs-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+<body>
+
+<div class="navbar">
+    <h1>৳ BD Ledger — {{ entity.name }}</h1>
+    <div>
+        <a href="{% url 'invoices' %}" style="color:#fff; background:rgba(255,255,255,0.2); padding:6px 12px; border-radius:6px; text-decoration:none; font-size:13px; font-weight:600; margin-right:12px;">+ Invoices / Mushak 6.3</a>
+        <span>BIN: {{ entity.bin_number|default:"N/A" }} | Currency: {{ entity.currency }}</span>
+    </div>
+</div>
+
+
+
+<div class="container">
+    {% for message in messages %}
+        <div class="alert {% if 'error' in message.tags %}alert-error{% else %}alert-success{% endif %}">
+            {{ message }}
+        </div>
+    {% endfor %}
+
+    <!-- Top Summary Cards -->
+    <div class="stats-grid">
+        <div class="card">
+            <div class="stat-label">Total Income</div>
+            <div class="stat-value text-green">৳ {{ pnl.total_income|floatformat:2 }}</div>
+        </div>
+        <div class="card">
+            <div class="stat-label">Total Expenses</div>
+            <div class="stat-value text-red">৳ {{ pnl.total_expense|floatformat:2 }}</div>
+        </div>
+        <div class="card">
+            <div class="stat-label">Net Profit / (Loss)</div>
+            <div class="stat-value">৳ {{ pnl.net_profit|floatformat:2 }}</div>
+        </div>
+    </div>
+
+    <div class="main-grid">
+        <!-- Left Column: Record Journal Entry Form -->
+        <div class="card">
+            <div class="card-title">Record Journal Entry</div>
+            <form method="post">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label>Date</label>
+                    <input type="date" name="date" value="{{ today }}" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <input type="text" name="description" placeholder="e.g., Product sale via bKash" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>Reference (TrxID / Invoice #)</label>
+                    <input type="text" name="reference" placeholder="e.g., BKH99281" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>Debit Account (Money In / Expense)</label>
+                    <select name="debit_account" class="form-control" required>
+                        {% for acc in accounts %}
+                            <option value="{{ acc.id }}">{{ acc.code }} - {{ acc.name }} ({{ acc.account_type }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Credit Account (Money Out / Income)</label>
+                    <select name="credit_account" class="form-control" required>
+                        {% for acc in accounts %}
+                            <option value="{{ acc.id }}">{{ acc.code }} - {{ acc.name }} ({{ acc.account_type }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Amount (BDT ৳)</label>
+                    <input type="number" step="0.01" min="0.01" name="amount" placeholder="1000.00" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>NBR VAT Rate (For Sales/Income)</label>
+                    <select name="vat_rate" class="form-control">
+                        <option value="0">0% (No VAT / Exempt)</option>
+                        <option value="5">5% (BD Reduced VAT)</option>
+                        <option value="7.5">7.5% (BD Reduced VAT)</option>
+                        <option value="15">15% (Standard NBR VAT)</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn">Post Balanced Entry</button>
+            </form>
+        </div>
+
+        <!-- Right Column: Balance Sheet, Trial Balance & Recent Entries -->
+        <div>
+            <!-- Balance Sheet -->
+            <div class="card">
+                <div class="card-title">
+                    <span>Balance Sheet (Assets = Liabilities + Equity)</span>
+                    {% if balance_sheet.is_balanced %}
+                        <span class="badge badge-green">Balanced</span>
+                    {% else %}
+                        <span class="badge badge-red">Out of Balance</span>
+                    {% endif %}
+                </div>
+                <div class="bs-grid">
+                    <table>
+                        <thead>
+                            <tr><th>Assets</th><th class="text-right">Balance (৳)</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for item in balance_sheet.assets %}
+                            <tr><td>{{ item.code }} {{ item.name }}</td><td class="text-right">{{ item.net_balance|floatformat:2 }}</td></tr>
+                            {% empty %}
+                            <tr><td colspan="2" style="color:#6b7280;">No active asset balances</td></tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot>
+                            <tr><td>Total Assets</td><td class="text-right">৳ {{ balance_sheet.total_assets|floatformat:2 }}</td></tr>
+                        </tfoot>
+                    </table>
+
+                    <table>
+                        <thead>
+                            <tr><th>Liabilities &amp; Equity</th><th class="text-right">Balance (৳)</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for item in balance_sheet.liabilities %}
+                            <tr><td>{{ item.code }} {{ item.name }}</td><td class="text-right">{{ item.net_balance|floatformat:2 }}</td></tr>
+                            {% endfor %}
+                            {% for item in balance_sheet.equity %}
+                            <tr><td>{{ item.code }} {{ item.name }}</td><td class="text-right">{{ item.net_balance|floatformat:2 }}</td></tr>
+                            {% endfor %}
+                            <tr><td>Current FY Net Profit</td><td class="text-right">{{ balance_sheet.current_net_profit|floatformat:2 }}</td></tr>
+                        </tbody>
+                        <tfoot>
+                            <tr><td>Total Liab. &amp; Equity</td><td class="text-right">৳ {{ balance_sheet.total_liabilities_and_equity|floatformat:2 }}</td></tr>
+                        </tfoot>
+                    </table>
+                </div>

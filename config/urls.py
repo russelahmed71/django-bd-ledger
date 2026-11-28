@@ -16,7 +16,19 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path
+from bd_ledger.views import (
+    dashboard,
+    reverse_entry_view,
+    invoice_list_create,
+    mushak_63_view,
+    mfs_webhook_api,
+)
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
+    path("admin/", admin.site.urls),
+    path("", dashboard, name="dashboard"),
+    path("reverse/<uuid:entry_id>/", reverse_entry_view, name="reverse_entry"),
+    path("invoices/", invoice_list_create, name="invoices"),
+    path("invoices/<uuid:invoice_id>/mushak-6-3/", mushak_63_view, name="mushak_63"),
+    path("api/webhooks/mfs/", mfs_webhook_api, name="mfs_webhook_api"),
 ]

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Mushak 6.3 — {{ invoice.invoice_number }}</title>
+    <style>
+        body { font-family: Arial, sans-serif; color: #111; background: #e5e7eb; padding: 20px; }
+        .sheet { max-width: 820px; margin: 0 auto; background: #fff; padding: 36px; border: 1px solid #9ca3af; }
+        .top-bar { max-width: 820px; margin: 0 auto 12px; display: flex; justify-content: space-between; }
+        .btn { background: #047857; color: #fff; padding: 8px 16px; border: none; border-radius: 5px; text-decoration: none; font-size: 13px; font-weight: bold; cursor: pointer; }
+        .header { text-align: center; border-bottom: 2px solid #111; padding-bottom: 12px; margin-bottom: 16px; }
+        .mushak-tag { float: right; border: 1px solid #111; padding: 4px 10px; font-weight: bold; font-size: 13px; }
+        .meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; font-size: 13px; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 20px; }
+        th, td { border: 1px solid #111; padding: 8px; }
+        th { background: #f3f4f6; }
+        .text-right { text-align: right; }
+        @media print {
+            body { background: #fff; padding: 0; }
+            .top-bar { display: none; }
+            .sheet { border: none; padding: 0; }
+        }
+    </style>
+</head>
+<body>
+<div class="top-bar">
+    <a href="{% url 'invoices' %}" class="btn" style="background:#4b5563;">← All Invoices</a>
+    <button onclick="window.print()" class="btn">Print / Save as PDF</button>
+</div>
+
+<div class="sheet">
+    <div class="mushak-tag">মূসক-৬.৩ / Mushak-6.3</div>
+    <div class="header">
+        <div style="font-size:13px;">Government of the People's Republic of Bangladesh</div>
+        <div style="font-size:13px; font-weight:bold;">National Board of Revenue (NBR)</div>
+        <h2 style="margin:6px 0;">TAX INVOICE (কর চালানপত্র)</h2>
+        <div style="font-size:12px;">[See Clauses (c) and (f) of Sub-Rule (1) of Rule 40]</div>
+    </div>
+
+    <div class="meta-grid">
+        <div>
+            <strong>Registered Seller:</strong> {{ entity.name }}<br>
+            <strong>Seller BIN:</strong> {{ entity.bin_number|default:"N/A" }}<br>
+            <strong>Challan / Invoice No:</strong> {{ invoice.invoice_number }}<br>
+            <strong>Date of Issue:</strong> {{ invoice.issue_date }}
+        </div>
+        <div>
+            <strong>Buyer Name:</strong> {{ invoice.customer.name }}<br>
+            <strong>Buyer BIN:</strong> {{ invoice.customer.bin_number|default:"N/A (Unregistered)" }}<br>
+            <strong>Buyer Address:</strong> {{ invoice.customer.address|default:"Dhaka, Bangladesh" }}
+        </div>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>SL</th>
+                <th>Description of Goods / Service</th>
+                <th class="text-right">Qty</th>
+                <th class="text-right">Unit Price (৳)</th>
+                <th class="text-right">Total Value (৳)</th>
+                <th class="text-right">VAT %</th>
+                <th class="text-right">VAT Amount (৳)</th>
+                <th class="text-right">Total Incl. VAT (৳)</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in invoice.items.all %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>{{ item.description }}</td>
+                <td class="text-right">{{ item.quantity }}</td>
+                <td class="text-right">{{ item.unit_price|floatformat:2 }}</td>
+                <td class="text-right">{{ item.line_subtotal|floatformat:2 }}</td>
+                <td class="text-right">{{ item.vat_rate }}%</td>
+                <td class="text-right">{{ item.vat_amount|floatformat:2 }}</td>
+                <td class="text-right"><strong>{{ item.line_total|floatformat:2 }}</strong></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+        <tfoot>
+            <tr>
+                <th colspan="4" class="text-right">Grand Total (BDT)</th>
+                <th class="text-right">৳ {{ invoice.subtotal|floatformat:2 }}</th>
+                <th></th>
+                <th class="text-right">৳ {{ invoice.total_vat|floatformat:2 }}</th>
+                <th class="text-right">৳ {{ invoice.grand_total|floatformat:2 }}</th>
+            </tr>
+        </tfoot>
+    </table>
+
+    <div style="margin-top:48px; display:flex; justify-content:space-between; font-size:13px;">
+        <div>Receiver's Signature</div>
+        <div>Authorized Signatory ({{ entity.name }})</div>
+    </div>
+</div>
+</body>
+</html>

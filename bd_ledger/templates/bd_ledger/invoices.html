@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Invoices &amp; Mushak 6.3 — {{ entity.name }}</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: #f3f4f6; color: #1f2937; }
+        .navbar { background: #047857; color: #fff; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; }
+        .navbar a { color: #fff; text-decoration: none; font-weight: 600; background: rgba(255,255,255,0.15); padding: 6px 12px; border-radius: 6px; font-size: 13px; }
+        .container { max-width: 1150px; margin: 24px auto; padding: 0 16px; display: grid; grid-template-columns: 380px 1fr; gap: 24px; align-items: start; }
+        .card { background: #fff; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); padding: 20px; }
+        .card-title { font-size: 16px; font-weight: 700; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid #e5e7eb; }
+        .form-group { margin-bottom: 10px; }
+        label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; color: #374151; }
+        .form-control { width: 100%; padding: 8px 10px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 13px; }
+        .btn { width: 100%; background: #059669; color: #fff; border: none; padding: 10px; border-radius: 6px; font-weight: 600; cursor: pointer; margin-top: 8px; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th, td { padding: 10px; border-bottom: 1px solid #e5e7eb; text-align: left; }
+        th { background: #f9fafb; }
+        .badge-green { background: #d1fae5; color: #065f46; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+        .btn-sm { background: #047857; color: #fff; padding: 5px 10px; border-radius: 4px; text-decoration: none; font-size: 12px; font-weight: 600; }
+        @media (max-width: 900px) { .container { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+<div class="navbar">
+    <strong>৳ BD Ledger — Invoices &amp; Mushak 6.3</strong>
+    <a href="{% url 'dashboard' %}">← Back to Dashboard</a>
+</div>
+
+<div class="container">
+    <div class="card">
+        <div class="card-title">Create VAT Invoice</div>
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-group">
+                <label>Issue Date</label>
+                <input type="date" name="issue_date" value="{{ today }}" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label>Customer / Company Name</label>
+                <input type="text" name="customer_name" placeholder="e.g., Grameenphone Ltd." class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label>Customer BIN (Optional for B2B Mushak 6.3)</label>
+                <input type="text" name="customer_bin" placeholder="e.g., 000000123-0101" class="form-control">
+            </div>
+            <div class="form-group">
+                <label>Customer Address</label>
+                <input type="text" name="customer_address" placeholder="Gulshan, Dhaka" class="form-control">
+            </div>
+            <div class="form-group">
+                <label>Item / Service Description</label>
+                <input type="text" name="item_description" placeholder="Annual Software License" class="form-control" required>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                <div class="form-group">
+                    <label>Quantity</label>
+                    <input type="number" step="1" min="1" name="quantity" value="1" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>Unit Price (৳)</label>
+                    <input type="number" step="0.01" min="1" name="unit_price" placeholder="10000" class="form-control" required>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>NBR VAT Rate</label>
+                <select name="vat_rate" class="form-control">
+                    <option value="15">15% (Standard NBR VAT)</option>
+                    <option value="7.5">7.5% (Reduced VAT)</option>
+                    <option value="5">5% (Reduced VAT)</option>
+                    <option value="0">0% (Exempt)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Receive Payment Into (Auto-posts to Ledger)</label>
+                <select name="payment_account" class="form-control" required>
+                    {% for acc in payment_accounts %}
+                        <option value="{{ acc.id }}">{{ acc.code }} - {{ acc.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="btn">Generate Invoice &amp; Post to Ledger</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <div class="card-title">Issued Invoices</div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Invoice #</th>
+                    <th>Date</th>
+                    <th>Customer</th>
+                    <th>Total (৳)</th>
+                    <th>Status</th>
+                    <th>Mushak 6.3</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for inv in invoices %}
+                <tr>
+                    <td><strong>{{ inv.invoice_number }}</strong></td>
+                    <td>{{ inv.issue_date }}</td>
+                    <td>{{ inv.customer.name }}</td>
+                    <td><strong>৳ {{ inv.grand_total|floatformat:2 }}</strong></td>
+                    <td><span class="badge-green">{{ inv.status }}</span></td>
+                    <td><a href="{% url 'mushak_63' inv.id %}" class="btn-sm">Print Mushak 6.3</a></td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" style="text-align:center; color:#6b7280;">No invoices created yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>
