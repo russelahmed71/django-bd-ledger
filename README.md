@@ -23,3 +23,7 @@ python manage.py runserver
 
 ## License
 MIT License
+## Roadmap (Next Milestones)
+- [ ] **Pip Packaging (`pyproject.toml`):** Package `bd_ledger` as a standalone reusable Django app (`pip install git+https://github.com`).
+- [ ] **Corporate Tax Deductions (VDS & AIT):** Add automatic **VAT Deduction at Source (VDS)** and **Advance Income Tax (AIT)** split logic for B2B client payments in Bangladesh.
+- [ ] **Live Cloud Demo & Community Launch:** Deploy a free interactive sandbox on Render/Railway and share with the Bangladeshi Python/Django community.
