@@ -1,3 +1,7 @@
+**Live Interactive Demo:** https://django-bd-ledger.onrender.com/  
+**Admin Sandbox:** https://onrender.com (Username: `admin` | Password: `demo1234`)  
+*(Note: Hosted on Render's free tier—the first load may take ~30 seconds to wake up.)*
+
 # ৳ BD Ledger — Double-Entry Accounting & VAT Engine for Bangladesh (Django)
 
 An open-source double-entry bookkeeping, NBR VAT (Mushak 6.3), and Mobile Financial Services (bKash / Nagad / SSLCommerz) reconciliation engine built on Django.
