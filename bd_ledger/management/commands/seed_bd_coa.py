@@ -10,6 +10,8 @@ DEFAULT_BD_ACCOUNTS = [
     ("1030", "Nagad Merchant Account", Account.AccountType.ASSET),
     ("1040", "Bank Account (Main BDT)", Account.AccountType.ASSET),
     ("1100", "Accounts Receivable", Account.AccountType.ASSET),
+    ("1110", "VDS Receivable (Mushak 6.6 Credit)", Account.AccountType.ASSET),
+    ("1120", "AIT Receivable (Advance Income Tax Credit)", Account.AccountType.ASSET),
     ("1200", "Inventory / Stock", Account.AccountType.ASSET),
 
     # Liabilities (2000-2999)

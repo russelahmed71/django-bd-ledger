@@ -338,3 +338,77 @@ def reconcile_mfs_payment(
         reference=trx_id,
         lines=lines,
     )
+@transaction.atomic
+def record_b2b_payment_with_vds_ait(
+    *,
+    entity: Entity,
+    date,
+    total_invoice_amount: Decimal,
+    vds_deducted: Decimal = Decimal("0.00"),
+    ait_deducted: Decimal = Decimal("0.00"),
+    bank_account: Account,
+    ar_account: Account,
+    vds_receivable_account: Account = None,
+    ait_receivable_account: Account = None,
+    reference: str = "",
+    description: str = "B2B Invoice Payment with VDS/AIT",
+) -> JournalEntry:
+    """
+    Records a corporate B2B customer payment in Bangladesh where the client
+    deducts VDS (VAT at Source) and/or AIT (Advance Income Tax) before paying.
+    """
+    total_invoice_amount = Decimal(str(total_invoice_amount))
+    vds_deducted = Decimal(str(vds_deducted))
+    ait_deducted = Decimal(str(ait_deducted))
+
+    if vds_deducted < Decimal("0.00") or ait_deducted < Decimal("0.00"):
+        raise ValidationError("VDS and AIT deductions cannot be negative.")
+
+    net_cash_received = total_invoice_amount - vds_deducted - ait_deducted
+    if net_cash_received < Decimal("0.00"):
+        raise ValidationError("Total VDS and AIT deductions cannot exceed the invoice amount.")
+
+    lines = []
+
+    if net_cash_received > Decimal("0.00"):
+        lines.append({
+            "account": bank_account,
+            "entry_type": TransactionLine.EntryType.DEBIT,
+            "amount": net_cash_received,
+            "note": "Net cash/bank received after VDS & AIT",
+        })
+
+    if vds_deducted > Decimal("0.00"):
+        if not vds_receivable_account:
+            raise ValidationError("vds_receivable_account is required when vds_deducted > 0.")
+        lines.append({
+            "account": vds_receivable_account,
+            "entry_type": TransactionLine.EntryType.DEBIT,
+            "amount": vds_deducted,
+            "note": "VDS deducted by client (awaiting Mushak 6.6)",
+        })
+
+    if ait_deducted > Decimal("0.00"):
+        if not ait_receivable_account:
+            raise ValidationError("ait_receivable_account is required when ait_deducted > 0.")
+        lines.append({
+            "account": ait_receivable_account,
+            "entry_type": TransactionLine.EntryType.DEBIT,
+            "amount": ait_deducted,
+            "note": "AIT deducted at source by client",
+        })
+
+    lines.append({
+        "account": ar_account,
+        "entry_type": TransactionLine.EntryType.CREDIT,
+        "amount": total_invoice_amount,
+        "note": "Full invoice settled",
+    })
+
+    return create_journal_entry(
+        entity=entity,
+        date=date,
+        description=description,
+        reference=reference,
+        lines=lines,
+    )
