@@ -20,6 +20,13 @@ python manage.py migrate
 python manage.py seed_bd_coa
 python manage.py runserver
 ```
+## Screenshots
+
+### Live Double-Entry Dashboard & Balance Sheet (BDT)
+![BD Ledger Dashboard](docs/Dashboard.jpeg)
+
+### NBR Compliant Mushak-6.3 Tax Invoice (কর চালানপত্র)
+![Mushak 6.3 Tax Challan](docs/Mushak-6-3.jpeg)
 
 ## License
 MIT License
