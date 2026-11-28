@@ -16,6 +16,10 @@ from .services import (
     reconcile_mfs_payment,
 )
 from .selectors import get_trial_balance, get_profit_and_loss, get_balance_sheet
+from django.shortcuts import render
+from .models import Entity, JournalEntry
+from .selectors import get_trial_balance, get_profit_and_loss, get_balance_sheet
+
 
 
 def dashboard(request):
@@ -187,3 +191,16 @@ def mfs_webhook_api(request):
         }, status=201)
     except (ValidationError, json.JSONDecodeError, Exception) as e:
         return JsonResponse({"ok": False, "error": str(e)}, status=400)
+def demo_dashboard(request):
+    entity = Entity.objects.first()
+    if not entity:
+        return render(request, "bd_ledger/dashboard.html", {"entity": None})
+
+    context = {
+        "entity": entity,
+        "trial_balance": get_trial_balance(entity=entity),
+        "pnl": get_profit_and_loss(entity=entity),
+        "balance_sheet": get_balance_sheet(entity=entity),
+        "recent_entries": JournalEntry.objects.filter(entity=entity).prefetch_related("lines__account")[:10],
+    }
+    return render(request, "bd_ledger/dashboard.html", context)
