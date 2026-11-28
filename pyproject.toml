@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "django-bd-ledger"
+version = "0.2.0"
+description = "Double-entry bookkeeping, NBR VAT (Mushak), and MFS reconciliation engine for Django in Bangladesh."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [
+    { name = "Russel Ahmed" }
+]
+requires-python = ">=3.10"
+dependencies = [
+    "Django>=4.2",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Web Environment",
+    "Framework :: Django",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Topic :: Office/Business :: Financial :: Accounting",
+]
+
+[project.urls]
+Homepage = "https://github.com"
+Repository = "https://github.com"
+
+[tool.setuptools.packages.find]
+include = ["bd_ledger*"]
+exclude = ["config*", "tests*"]
